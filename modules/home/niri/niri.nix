@@ -6,6 +6,16 @@
   inputs,
   ...
 }:
+let
+  terminal = "${pkgs.ghostty}/bin/ghostty";
+  browser = "${inputs.zen-browser.packages.${pkgs.system}.twilight}/bin/zen-twilight";
+  kdlTemplate = builtins.readFile ./config/${host}.kdl;
+
+  niriConfig = pkgs.writeText "niri-config.kdl" (
+    lib.replaceStrings [ "@terminal@" "@browser@" ] [ terminal browser ]
+      kdlTemplate
+  );
+in
 {
   home.packages = with pkgs; [
     (pkgs.writeShellApplication {

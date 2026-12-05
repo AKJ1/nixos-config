@@ -10,6 +10,8 @@
     audacity
     # gimp
     obs-studio
+    linuxPackages_latest.v4l2loopback
+    v4l-utils
     pavucontrol
     video-trimmer
     vlc
