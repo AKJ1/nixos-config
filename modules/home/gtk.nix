@@ -14,6 +14,7 @@
     nerd-fonts.symbols-only
     twemoji-color-font
     noto-fonts-color-emoji
+
     fantasque-sans-mono
     maple-mono.truetype-autohint
   ];

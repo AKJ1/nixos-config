@@ -15,8 +15,8 @@ let
       dark = "titanium";
       light = "dark-forest";
     };
-    memory.backend = "local";
-    autolearn.enabled = false;
+    memory.backend = "mnemopi";
+    autolearn.enabled = true;
     defaultThinkingLevel = "auto";
     extensions = [ "${inputs.omp-superpowers}" ];
   };
@@ -42,5 +42,6 @@ in
 
   home.file = {
     ".omp/agent/models.yml".source = ./models.yml;
-  } // agentFiles;
+  }
+  // agentFiles;
 }
