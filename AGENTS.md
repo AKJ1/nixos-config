@@ -8,6 +8,7 @@ Flake-based NixOS configuration for `x86_64-linux`, user `ace`.
 |------|------|-----|-----|
 | `desktop` | `hosts/desktop/` | Intel (integrated) | Intel |
 | `AbsoluteCinema` | `hosts/desktop-AbsoluteCinema/` | Intel | AMD 9060XT |
+| `InferenceBox` | `hosts/InferenceBox/` | Intel | AMD 9060XT (headless server, user `server`) |
 | `p1g7` | `hosts/p1g7/` | Intel | Intel + NVIDIA (optimus) |
 | `z13` | `hosts/z13/` | AMD (integrated) | AMD |
 | `laptop` | `hosts/laptop/` | AMD | AMD (not wired in flake) |
