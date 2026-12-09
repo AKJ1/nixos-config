@@ -28,4 +28,38 @@
         # New upstream tests target features that need model fixtures.
         doCheck = false;
       });
+
+  # Avalon is a performance fork of llama.cpp for MoE models with experts in
+  # system RAM. Pin it by full commit: the fork changes quickly and its custom
+  # expert-cache kernels are not part of upstream llama.cpp.
+  #
+  # Avalon predates the upstream ui/apps/chat layout. The inference server only
+  # needs the API, so skip the inherited Web UI npm build entirely rather than
+  # pointing npmRoot at a directory Avalon does not have.
+  llama-cpp-avalon =
+    (final.unstable.llama-cpp.override {
+      rocmSupport = true;
+      rocmPackages = final.rocmPackages;
+      rocmGpuTargets = [ "gfx1200" ];
+    }).overrideAttrs
+      (old: {
+        pname = "llama-cpp-avalon";
+        version = "0.0.0-unstable-2026-12-09";
+        src = final.fetchFromGitHub {
+          owner = "freriadoc";
+          repo = "Avalon";
+          rev = "fd00485735258a1b8e9ebbe3a4b5546dec21ec83";
+          hash = "sha256-I+sH0hpULC3xPcy6e07m2WNQw0DM5KOpWLS3O1fLMFI=";
+        };
+        npmDeps = null;
+        npmDepsHash = null;
+        nativeBuildInputs = final.lib.remove final.unstable.npmHooks.npmConfigHook old.nativeBuildInputs;
+        preConfigure = "";
+        cmakeFlags = old.cmakeFlags ++ [
+          (final.lib.cmakeBool "LLAMA_BUILD_WEBUI" false)
+        ];
+        # Avalon's kernels are hardware-target-specific and upstream tests
+        # require model fixtures that are not packaged here.
+        doCheck = false;
+      });
 })

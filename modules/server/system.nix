@@ -34,6 +34,7 @@
   programs.nix-ld.enable = true;
 
   environment.systemPackages = with pkgs; [
+    btop
     curl
     git
     htop

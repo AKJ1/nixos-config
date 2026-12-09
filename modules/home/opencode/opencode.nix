@@ -34,11 +34,11 @@ let
           capabilities = {
             tools = true;
             input = [ "text" ];
-            output = [ "text" ];
+              output = [ "text" ];
           };
           compatibility.reasoningField = "reasoning_content";
           limit = {
-            context = 262144;
+            context = 131072;
             output = 16384;
           };
         };
