@@ -16,6 +16,7 @@
     ./git.nix # version control
     ./gnome.nix # gnome apps
     ./gtk.nix # gtk theme
+    ./hermes-agent # Hermes agent, jailed (bubblewrap)
     ./kitty.nix # terminal
     ./lazygit.nix
     ./micro.nix # nano replacement

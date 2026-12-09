@@ -36,6 +36,11 @@
     };
 
     herdr.url = "github:AKJ1/herdr-app/nix-flake";
+    # Hermes agent (numtide/llm-agents.nix) + bubblewrap jail (jailed-agents).
+    # Pinned to a rev (repo discipline) and no `follows`: keeps jailed-agents'
+    # own nixpkgs/llm-agents pins so the numtide binary cache hits instead of
+    # rebuilding the Python closure locally.
+    jailed-agents.url = "github:andersonjoseph/jailed-agents/ec574ea42dd347ced55b1097329a63ebe53223e2";
     sops-nix.url = "github:Mic92/sops-nix";
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";
 
@@ -115,7 +120,9 @@
         AbsoluteCinema = lib.nixosSystem {
           inherit system;
           modules = [
-            { nixpkgs.overlays = baseOverlays ++ [ (import ./overlays/absolutecinema.nix) ]; }
+            {
+              nixpkgs.overlays = baseOverlays ++ [ (import ./overlays/absolutecinema.nix) ];
+            }
             ./hosts/desktop-AbsoluteCinema
           ];
           specialArgs = {
@@ -150,7 +157,9 @@
         PrimeIncarnon = lib.nixosSystem {
           inherit system;
           modules = [
-            { nixpkgs.overlays = baseOverlays ++ [ (import ./overlays/primeincarnon.nix) ]; }
+            {
+              nixpkgs.overlays = baseOverlays ++ [ (import ./overlays/primeincarnon.nix) ];
+            }
             ./hosts/desktop-PrimeIncarnon
           ];
           specialArgs = {
