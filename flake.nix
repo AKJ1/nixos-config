@@ -15,7 +15,14 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    niri.url = "github:sodiboo/niri/main";
+    # Build niri against *our* nixpkgs. The flake's own nixpkgs pin is months
+    # behind (older glibc/mesa), and NixOS loads the system Mesa via
+    # /run/opengl-driver — a mismatched glibc makes the DRI driver fail to load
+    # (GLIBC_2.43 not found) and niri can't open the DRM device.
+    niri = {
+      url = "github:niri-wm/niri/main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     noctalia = {
       url = "github:noctalia-dev/noctalia-shell";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -119,6 +126,24 @@
               username
               unstable
               ;
+          };
+        };
+
+        InferenceBox = lib.nixosSystem {
+          inherit system;
+          modules = [
+            {
+              nixpkgs.overlays = baseOverlays ++ [
+                (import ./overlays/rocm-gfx1200.nix)
+                (import ./overlays/llama-qwen4.nix)
+              ];
+            }
+            ./hosts/InferenceBox
+          ];
+          specialArgs = {
+            host = "InferenceBox";
+            username = "server";
+            inherit self inputs unstable;
           };
         };
 

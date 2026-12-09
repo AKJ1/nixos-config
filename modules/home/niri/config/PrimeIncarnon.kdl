@@ -391,3 +391,10 @@ window-rule {
     focus-ring { off; }
     shadow { off; }
 }
+
+window-rule {
+    match app-id="zen-twilight"
+    match app-id="firefox"
+    match app-id="google-chrome"
+    on-xdg-activate "focus"
+}

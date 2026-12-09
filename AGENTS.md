@@ -7,11 +7,12 @@ Flake-based NixOS configuration for `x86_64-linux`, user `ace`.
 | Host | Path | CPU | GPU |
 |------|------|-----|-----|
 | `PrimeIncarnon` | `hosts/desktop-PrimeIncarnon/` | AMD 9700X + 6800XT | sff Desktop |
-| `AbsoluteCinema` | `hosts/desktop-AbsoluteCinema/` | Intel i3-12100 | AMD 9060XT | sff Desktop | currently out of use.
-| `z13` | `hosts/z13/` | AMD 6860Z, (680M, integrated) | AMD | laptop
-| `p1g7` | `hosts/p1g7/` | Intel Arrow Lake 165H (with integrated 140T GPU) + RTX 4070 dGPU | laptop
+| `AbsoluteCinema` | `hosts/desktop-AbsoluteCinema/` | Intel | AMD 9060XT |
+| `InferenceBox` | `hosts/InferenceBox/` | Intel | AMD 9060XT (headless server, user `server`), same physical machine as AbsoluteCinema |
+| `p1g7` | `hosts/p1g7/` | Intel | Intel + NVIDIA (optimus) | dead
+| `z13` | `hosts/z13/` | AMD (integrated) | AMD | deprecated
 | `xps9340` | `hosts/xps9340/` | Intel 155H (with integrated 140T GPU) | Intel | laptop
-| `laptop` | `hosts/laptop/` | Generic, Unused | laptop
+| `art14` | `hosts/art14/` | Intel 155H (with integrated 140T GPU) | Intel | laptop
 
 ## Architecture
 
