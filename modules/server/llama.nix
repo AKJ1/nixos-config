@@ -51,7 +51,9 @@ in
       port = 8080;
       model = modelFile;
       n-gpu-layers = 99;
-      ctx-size = 32768;
+      cache-type-k = "q8_0";
+      cache-type-v = "q8_0";
+      ctx-size = 262144;
       flash-attn = "on";
       jinja = true;
     };

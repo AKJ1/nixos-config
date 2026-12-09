@@ -16,6 +16,12 @@
         user = "ace";
         port = 2222;
       };
+      inferencebox = {
+        host = "inferencebox";
+        hostname = "192.168.1.140";
+        user = "server";
+        port = 2222;
+      };
       github = {
         host = "github.com";
         hostname = "ssh.github.com";

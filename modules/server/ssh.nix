@@ -1,14 +1,14 @@
 {
   services.openssh = {
     enable = true;
-    ports = [ 22 ];
+    ports = [ 2222 ];
     settings = {
-      PasswordAuthentication = false;
-      KbdInteractiveAuthentication = false;
-      PermitRootLogin = "no";
+      PasswordAuthentication = true;
+      KbdInteractiveAuthentication = true;
+      PermitRootLogin = "prohibit-password";
       AllowUsers = [ "server" ];
     };
   };
 
-  networking.firewall.allowedTCPPorts = [ 22 ];
+  networking.firewall.allowedTCPPorts = [ 2222 ];
 }
