@@ -48,10 +48,15 @@ let
     "on"
     "--fit-target"
     "2048"
+    # Prefill graphs above 128 tokens hang on this build (gfx1200, ROCm 7.2.4):
+    # GPU pinned at 100%, n_prompt_tokens_processed stays 0, main thread spins.
+    # 128-token ubatches take the working path; prefill is ~32 t/s either way on
+    # this 16 GB-RAM box, so the smaller batch costs little. Revisit when the
+    # >128-token graph is fixed upstream.
     "--batch-size"
-    "2048"
+    "128"
     "--ubatch-size"
-    "2048"
+    "128"
     # Do NOT add -cmoe/-ncmoe here: they set user tensor_buft_overrides, which
     # makes Avalon's --fit abort ("already set by user") and the loader then
     # tries to put the dense part and the 15 GiB PLE table on the GPU. Expert
