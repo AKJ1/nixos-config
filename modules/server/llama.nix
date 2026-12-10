@@ -34,8 +34,10 @@ let
     avalonModelFile
     "--ctx-size"
     "131072"
+    # One slot: its n_ctx is the full 131072 (the client's limit), and the
+    # second slot's compute buffers were pure VRAM overhead for one agent.
     "--parallel"
-    "2"
+    "1"
     # --fit is Avalon's model/expert placement pass (on by default, but keep it
     # explicit so the intent survives a pinned-source change). The target margin
     # is also the amount kept out of the MoE expert cache. 2 GiB covers decode/
@@ -92,6 +94,9 @@ let
       "video"
     ];
     PrivateUsers = lib.mkForce false;
+    # Both engines register host memory with the GPU driver; a swapped-out
+    # expert page is a GPU fault or a multi-second stall.
+    MemorySwapMax = "0";
     Environment = lib.mkForce [
       "LLAMA_CACHE=/var/cache/llama-cpp"
       "HSA_OVERRIDE_GFX_VERSION=12.0.0"
@@ -170,6 +175,17 @@ in
     home = "/var/lib/llama-cpp";
     createHome = false;
     description = "llama.cpp service user";
+  };
+
+  # What Avalon's installer writes to /etc/sysctl.d/99-avalon-mem.conf. The
+  # expert arena is registered with the GPU driver; kernel compaction can move
+  # those pages, which the driver reports as GPU page faults or multi-second
+  # stalls. The watermark settings keep free memory for the arena's O_DIRECT
+  # reads instead of letting page cache fill everything.
+  boot.kernel.sysctl = {
+    "vm.compaction_proactiveness" = 0;
+    "vm.watermark_boost_factor" = 0;
+    "vm.watermark_scale_factor" = 30;
   };
 
   # Expose the downloaders and both servers for manual testing. The switch
