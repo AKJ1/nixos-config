@@ -24,6 +24,7 @@ in
         `inputs.jailed-agents.lib.${pkgs.system}.makeJailedHermesAgent { fwdEnv = [ "HERMES_API_KEY" ]; }`.
       '';
     };
+
   };
 
   config = lib.mkIf cfg.enable { home.packages = [ cfg.package ]; };

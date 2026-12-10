@@ -263,8 +263,8 @@ in
       cache-type-k = "q8_0";
       cache-type-v = "q8_0";
       ctx-size = 131072;
-      n-cpu-moe = "12";
-      parallel = 2;
+      n-cpu-moe = "8";
+      parallel = 1;
       flash-attn = "on";
       jinja = true;
     };

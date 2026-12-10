@@ -28,8 +28,8 @@ let
         name = "InferenceBox (llama.cpp)";
         package = "@opencode/ai/providers/openai-compatible";
         settings.baseURL = "http://192.168.1.140:8080/v1";
-        models.qwen4 = {
-          name = "Qwen4 35B-A3B";
+        models.avalonqwen = {
+          name = "Qwen4 35B-A3B (Avalon)";
           # llama-server alias, identical for the stock and Avalon engines.
           modelID = "qwen4-35b-a3b";
           capabilities = {
@@ -43,6 +43,22 @@ let
             output = 16384;
           };
         };
+        models.qwen = {
+          name = "Qwen4 35B-A3B (llama)";
+          # llama-server alias, identical for the stock and Avalon engines.
+          modelID = "qwen4-35b-a3b";
+          capabilities = {
+            tools = true;
+            input = [ "text" ];
+            output = [ "text" ];
+          };
+          compatibility.reasoningField = "reasoning_content";
+          limit = {
+            context = 131072;
+            output = 16384;
+          };
+        };
+
       };
     };
   };
