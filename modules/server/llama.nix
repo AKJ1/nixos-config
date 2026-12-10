@@ -37,20 +37,24 @@ let
     "--parallel"
     "2"
     # --fit is Avalon's model/expert placement pass (on by default, but keep it
-    # explicit so the intent survives a pinned-source change). The 1 GiB target
-    # margin is also the amount kept out of the MoE expert cache; the pinned
+    # explicit so the intent survives a pinned-source change). The target margin
+    # is also the amount kept out of the MoE expert cache. 2 GiB covers decode/
+    # prefetch plus the MTP draft head, which fit does not measure; the pinned
     # default of 300 MiB was exhausted by decode/prefetch and caused a ROCm OOM
     # when OpenCode issued the next request.
     "--fit"
     "on"
     "--fit-target"
-    "1024"
+    "2048"
     "--batch-size"
     "2048"
     "--ubatch-size"
     "2048"
-    "-ncmoe"
-    "8"
+    # Do NOT add -cmoe/-ncmoe here: they set user tensor_buft_overrides, which
+    # makes Avalon's --fit abort ("already set by user") and the loader then
+    # tries to put the dense part and the 15 GiB PLE table on the GPU. Expert
+    # placement is fit's job; cap the GPU expert cache with --moe-cache (MiB)
+    # instead if it takes too much VRAM.
     "--flash-attn"
     "on"
     "--cache-type-k"
