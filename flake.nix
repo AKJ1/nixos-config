@@ -196,6 +196,17 @@
             inherit self inputs username;
           };
         };
+        art14 = lib.nixosSystem {
+          inherit system;
+          modules = [
+            { nixpkgs.overlays = baseOverlays ++ [ (import ./overlays/art14.nix) ]; }
+            ./hosts/art14
+          ];
+          specialArgs = {
+            host = "art14";
+            inherit self inputs username;
+          };
+        };
       };
     };
 }
