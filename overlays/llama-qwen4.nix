@@ -55,6 +55,13 @@
         npmDepsHash = null;
         nativeBuildInputs = final.lib.remove final.unstable.npmHooks.npmConfigHook old.nativeBuildInputs;
         preConfigure = "";
+        # The draft token lists for --spec-draft-vocab are runtime data, not
+        # installed by the upstream install phase. postInstall runs from the
+        # cmake build directory, so refer to the source tree explicitly.
+        postInstall = (old.postInstall or "") + ''
+          install -d $out/share/avalon/draft-vocab
+          install -m444 "$src"/data/draft-vocab/*.bin $out/share/avalon/draft-vocab/
+        '';
         cmakeFlags = old.cmakeFlags ++ [
           (final.lib.cmakeBool "LLAMA_BUILD_WEBUI" false)
         ];

@@ -8,7 +8,17 @@ let
   modelFile = "${modelDir}/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf";
   fetchModels = pkgs.callPackage ../../pkgs/qwen4-models { };
 
-  # Keep both engines on the same model, port, and context while manually
+  # Avalon is the only engine that can load this repack (the routed experts use
+  # its own IQ4_K / IQ5_K / IQ6_K type ids), so it gets a model directory of its
+  # own instead of sharing the stock IQ3_S files.
+  avalonModelDir = "${modelDir}/avalon";
+  avalonModelFile = "${avalonModelDir}/Qwen4-35B-A3B-Avalon-IQ4K-00001-of-00003.gguf";
+  avalonDraftFile = "${avalonModelDir}/MTP/mtp-Qwen4-35B-A3B-shared-Q8_0.gguf";
+  fetchAvalonModels = pkgs.callPackage ../../pkgs/avalon-models { };
+  # The per-language draft token lists ship in Avalon's source tree.
+  avalonDraftVocab = "${pkgs.llama-cpp-avalon}/share/avalon/draft-vocab/en-fr.bin";
+
+  # Keep both engines on the same port, alias, and context while manually
   # comparing them. Avalon's --fit defaults place the dense weights on the GPU
   # and the experts/cache in host memory, so it must not receive -ngl here.
   avalonArgs = [
@@ -16,8 +26,12 @@ let
     "0.0.0.0"
     "--port"
     "8080"
+    # Stable OpenAI model id: the client config must not depend on which
+    # engine (and therefore which GGUF path) is currently active.
+    "--alias"
+    "qwen4-35b-a3b"
     "--model"
-    modelFile
+    avalonModelFile
     "--ctx-size"
     "131072"
     "--parallel"
@@ -44,6 +58,23 @@ let
     "--cache-type-v"
     "q8_0"
     "--jinja"
+    # MTP speculative decoding with the shared Q8_0 draft head. The draft may
+    # only propose tokens from the en-fr list, which keeps each draft step
+    # cheap; two draft tokens is the model card's measured optimum.
+    "--spec-draft-model"
+    avalonDraftFile
+    "--spec-type"
+    "draft-mtp"
+    "--spec-draft-n-max"
+    "2"
+    "--spec-draft-vocab"
+    avalonDraftVocab
+    "--spec-draft-ubatch-size"
+    "1024"
+    "--cache-type-k-draft"
+    "q8_0"
+    "--cache-type-v-draft"
+    "q8_0"
   ];
 
   llamaServiceConfig = {
@@ -69,7 +100,7 @@ let
   };
 
   mkEngineSwitch =
-    name: target: other:
+    name: target: other: hint:
     pkgs.writeShellApplication {
       inherit name;
       runtimeInputs = [
@@ -88,6 +119,8 @@ let
             sudo "$@"
           fi
         }
+
+        ${hint}
 
         echo "Stopping $other..."
         as_root systemctl stop "$other" || true
@@ -117,8 +150,13 @@ let
       '';
     };
 
-  activateAvalon = mkEngineSwitch "activate-avalon" "llama-avalon" "llama-cpp";
-  activateLlama = mkEngineSwitch "activate-llama" "llama-cpp" "llama-avalon";
+  activateAvalon = mkEngineSwitch "activate-avalon" "llama-avalon" "llama-cpp" ''
+    if [ ! -f ${lib.escapeShellArg avalonModelFile} ]; then
+      echo "Avalon GGUF missing: the first start downloads ~37 GiB."
+      echo "Follow it with: journalctl -fu llama-avalon-model-bootstrap"
+    fi
+  '';
+  activateLlama = mkEngineSwitch "activate-llama" "llama-cpp" "llama-avalon" "";
 in
 {
   users.groups.llama = { };
@@ -130,13 +168,14 @@ in
     description = "llama.cpp service user";
   };
 
-  # Expose the downloader and both servers for manual testing. The switch
+  # Expose the downloaders and both servers for manual testing. The switch
   # helpers stop the inactive engine first because both bind port 8080.
   #
   #   sudo activate-avalon
   #   sudo activate-llama
   environment.systemPackages = [
     fetchModels
+    fetchAvalonModels
     pkgs.llama-cpp-avalon
     activateAvalon
     activateLlama
@@ -163,6 +202,28 @@ in
     };
   };
 
+  # Only pulled in by llama-avalon.service: the stock engine never needs the
+  # Avalon-only repack, and the download is ~37 GiB.
+  systemd.services.llama-avalon-model-bootstrap = {
+    description = "Download Qwen4-35B-A3B Avalon GGUF files if missing";
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+    startLimitIntervalSec = 0;
+    script = "${fetchAvalonModels}/bin/fetch-avalon-models";
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      User = "llama";
+      Group = "llama";
+      StateDirectory = "llama-cpp";
+      StateDirectoryMode = "0750";
+      WorkingDirectory = "/var/lib/llama-cpp";
+      TimeoutStartSec = "infinity";
+      Restart = "on-failure";
+      RestartSec = 60;
+    };
+  };
+
   services.llama-cpp = {
     enable = true;
     package = pkgs.llama-cpp-rocm;
@@ -170,6 +231,9 @@ in
     settings = {
       host = "0.0.0.0";
       port = 8080;
+      # Same OpenAI model id as the Avalon engine, so clients keep working
+      # when switching engines with activate-avalon / activate-llama.
+      alias = "qwen4-35b-a3b";
       model = modelFile;
       cache-type-k = "q8_0";
       cache-type-v = "q8_0";
@@ -201,11 +265,11 @@ in
     description = "Avalon llama.cpp HTTP server (manual A/B engine)";
     wants = [
       "network-online.target"
-      "llama-model-bootstrap.service"
+      "llama-avalon-model-bootstrap.service"
     ];
     after = [
       "network-online.target"
-      "llama-model-bootstrap.service"
+      "llama-avalon-model-bootstrap.service"
     ];
     conflicts = [ "llama-cpp.service" ];
     startLimitIntervalSec = 0;
