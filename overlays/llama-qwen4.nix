@@ -44,17 +44,24 @@
     }).overrideAttrs
       (old: {
         pname = "llama-cpp-avalon";
-        version = "0.0.0-unstable-2026-12-09";
+        version = "0.0.0-unstable-2026-12-10";
         src = final.fetchFromGitHub {
           owner = "freriadoc";
           repo = "Avalon";
-          rev = "fd00485735258a1b8e9ebbe3a4b5546dec21ec83";
-          hash = "sha256-I+sH0hpULC3xPcy6e07m2WNQw0DM5KOpWLS3O1fLMFI=";
+          rev = "26bffaeb466520c8a93b0e78d8604aead5e8c0eb";
+          hash = "sha256-4Aj3qVFKT8isB86YnLocKbNpypPcnVG8gSFNxSw/dCQ=";
         };
         npmDeps = null;
         npmDepsHash = null;
         nativeBuildInputs = final.lib.remove final.unstable.npmHooks.npmConfigHook old.nativeBuildInputs;
         preConfigure = "";
+        # The draft token lists for --spec-draft-vocab are runtime data, not
+        # installed by the upstream install phase. postInstall runs from the
+        # cmake build directory, so refer to the source tree explicitly.
+        postInstall = (old.postInstall or "") + ''
+          install -d $out/share/avalon/draft-vocab
+          install -m444 "$src"/data/draft-vocab/*.bin $out/share/avalon/draft-vocab/
+        '';
         cmakeFlags = old.cmakeFlags ++ [
           (final.lib.cmakeBool "LLAMA_BUILD_WEBUI" false)
         ];
