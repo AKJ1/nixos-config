@@ -7,10 +7,11 @@ keys:
   - &primeincarnon2 age1ln6c4kunkf6le2zgdftr2za647qevtkjy2eppqf2skpte6ueay5sfgvd63
   - &primeincarnonThree age1sfcxf4xavppcsaukww6ycw4q2xp3e7hp4e3zlgq2ny5cnv4h3vvqdszwja
   - &xps9340 age16t7t329ezstk4an87h9dts7gzjdjk684z7razshqdkdgff85r4csd4z6kr
+  - &art14 age1hz8mwqckelt3nlq5a36el40wxvhzspwea0u6h5lvc8f3lqvndpjqhg985x
 creation_rules:
   - path_regex: secrets/.*
     key_groups:
-      - age: 
+      - age:
         - *z13
         - *z132
         - *absolutecinema
@@ -19,12 +20,15 @@ creation_rules:
         - *primeincarnon2
         - *primeincarnonThree
         - *xps9340
+        - *art14
 
-syncthing_cert_primeincarnon: 
+syncthing_cert_primeincarnon:
 syncthing_cert_absolutecinema:
-syncthing_cert_z13: 
-syncthing_cert_xp9340: 
-syncthing_key_primeincarnon: 
+syncthing_cert_z13:
+syncthing_cert_xp9340:
+syncthing_cert_art14:
+syncthing_key_primeincarnon:
 syncthing_key_absolutecinema:
-syncthing_key_z13: 
-syncthing_key_xps9340: 
+syncthing_key_z13:
+syncthing_key_xps9340:
+syncthing_key_art14:
